@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快樂英文拼字機</title>
+    
+    <!-- 加入 PWA 設定 -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FFF9C4">
+    <link rel="apple-touch-icon" href="icon.png"> <!-- 蘋果裝置桌面圖示 -->
+
+    <style>
+        /* ================= 基礎設定與變數 ================= */
+        :root {
+            --bg-color: #FFF9C4;       
+            --primary-color: #29B6F6;  
+            --primary-dark: #039BE5;
+            --white: #FFFFFF;
+            --text-main: #333333;
+            --vowel-color: #FF5252;    
+            --consonant-color: #448AFF;
+            --success-color: #66BB6A;  
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Varela Round', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--white);
+            max-width: 800px;
+            width: 100%;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            border: 4px solid var(--primary-color);
+        }
+
+        /* ================= 頂部控制區 ================= */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            font-size: 2.5rem;
+            margin: 0 0 15px 0;
+            text-shadow: 2px 2px 0px #e1f5fe;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            background: #e1f5fe;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select {
+            font-size: 1.1rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-color);
+            background: var(--white);
+            cursor: pointer;
+            outline: none;
+            max-width: 300px;
+        }
+
+        /* ================= 頁籤 (Tabs) ================= */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border: none;
+            background-color: #e0e0e0;
+            color: #555;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            box-shadow: 0 -3px 5px rgba(0,0,0,0.1);
+        }
+
+        /* ================= 主內容區 ================= */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .info-area {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            width: 100%;
+        }
+
+        .chinese-text {
+            font-weight: bold;
+            color: #d84315;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .sentence-text {
+            color: #555;
+            font-size: 1.3rem;
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .play-sound-btn {
+            background-color: #ffca28;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 4px 0 #ffb300;
+            transition: transform 0.1s, box-shadow 0.1s;
+            margin-bottom: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .play-sound-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #ffb300;
+        }
+
+        .mode-container {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+        .mode-container.active {
+            display: flex;
+        }
+
+        /* --- 模式 A: 學習 --- */
+        .word-display {
+            font-size: 5rem;
+            font-weight: bold;
+            letter-spacing: 5px;
+            margin: 20px 0;
+            word-wrap: break-word;
+        }
+        .vowel { color: var(--vowel-color); }
+        .consonant { color: var(--consonant-color); }
+        
+        .toggle-btn {
+            background-color: #ab47bc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* --- 模式 B: 積木 --- */
+        .block-dropzone {
+            display: flex;
+            gap: 10px;
+            min-height: 80px;
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px dashed #bbb;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+        .block {
+            background: var(--primary-color);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--primary-dark);
+            text-transform: uppercase;
+            user-select: none;
+        }
+        .block:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .block-pool {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .block.empty-slot {
+            background: transparent;
+            border: 2px solid #ccc;
+            box-shadow: none;
+            color: transparent;
+            cursor: default;
+        }
+        /* 處理空格或標點符號的特殊佔位符 */
+        .block.symbol-slot {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            color: #777;
+            width: 20px;
+            cursor: default;
+        }
+
+        /* --- 模式 C: 聽寫 --- */
+        .dictation-input {
+            font-size: 3rem;
+            padding: 15px;
+            border: 4px solid var(--primary-color);
+            border-radius: 12px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            text-transform: lowercase;
+            margin-bottom: 20px;
+        }
+        .check-btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #43A047;
+        }
+        .check-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        /* ================= 底部導覽區 ================= */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .nav-btn {
+            font-size: 1.5rem;
+            padding: 10px 20px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .nav-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #666;
+        }
+
+        /* 動畫效果 */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        .success-anim {
+            animation: bounce 1s ease;
+            color: var(--success-color) !important;
+            border-color: var(--success-color) !important;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .word-display { font-size: 3.5rem; }
+            .block { width: 45px; height: 45px; font-size: 1.8rem; }
+            .dictation-input { font-size: 2rem; width: 100%; }
+            .controls { flex-direction: column; align-items: stretch; }
+            select { max-width: 100%; }
+            .tab-btn { font-size: 1rem; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>✨ 快樂英文拼字機 ✨</h1>
+        <div class="controls">
+            <div class="control-group">
+                <label for="levelSelect">學習群組：</label>
+                <select id="levelSelect"></select>
+            </div>
+            <div class="control-group">
+                <label for="voiceSelect">發音語音 🔊：</label>
+                <select id="voiceSelect"></select>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-mode="A">👀 模式 A (學習)</button>
+        <button class="tab-btn" data-mode="B">🧩 模式 B (積木)</button>
+        <button class="tab-btn" data-mode="C">✍️ 模式 C (聽寫)</button>
+    </div>
+
+    <div class="main-content">
+        <button class="play-sound-btn" id="playBtn">🔊 聽發音</button>
+
+        <div class="info-area">
+            <div class="chinese-text" id="chineseText"></div>
+            <div class="sentence-text" id="sentenceText"></div>
+        </div>
+
+        <!-- 模式 A：學習 -->
+        <div id="modeA" class="mode-container active">
+            <div class="word-display" id="wordDisplay"></div>
+            <button class="toggle-btn" id="toggleSyllableBtn">顯示音節拆解</button>
+        </div>
+
+        <!-- 模式 B：積木 -->
+        <div id="modeB" class="mode-container">
+            <div class="block-dropzone" id="blockDropzone"></div>
+            <div class="block-pool" id="blockPool"></div>
+        </div>
+
+        <!-- 模式 C：聽寫 -->
+        <div id="modeC" class="mode-container">
+            <input type="text" id="dictationInput" class="dictation-input" placeholder="請輸入單字..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            <button class="check-btn" id="checkDictationBtn">✅ 檢查答案</button>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn">⬅️ 上一個</button>
+        <div class="progress" id="progressText">1 / 10</div>
+        <button class="nav-btn" id="nextBtn">下一個 ➡️</button>
+    </div>
+</div>
+
+<script>
+    // ================= 完整 200 字資料庫 =================
+    const fullWordList = [
+        // Level 1: 代名詞與Be動詞
+        { word: "am", syllables: ["am"], chinese: "是(I am)", sentence: "I am a student." },
+        { word: "are", syllables: ["are"], chinese: "是", sentence: "You are my friend." },
+        { word: "is", syllables: ["is"], chinese: "是", sentence: "He is a boy." },
+        { word: "me", syllables: ["me"], chinese: "我(受格)", sentence: "Give it to me." },
+        { word: "my", syllables: ["my"], chinese: "我的", sentence: "This is my book." },
+        { word: "his", syllables: ["his"], chinese: "他的", sentence: "That is his pen." },
+        { word: "her", syllables: ["her"], chinese: "她的", sentence: "I like her dress." },
+        { word: "your", syllables: ["your"], chinese: "你的", sentence: "What is your name?" },
+        { word: "this", syllables: ["this"], chinese: "這個", sentence: "This is an apple." },
+        { word: "that", syllables: ["that"], chinese: "那個", sentence: "That is a dog." },
+
+        // Level 2: 疑問詞與指示詞
+        { word: "what", syllables: ["what"], chinese: "什麼", sentence: "What is this?" },
+        { word: "when", syllables: ["when"], chinese: "何時", sentence: "When is your birthday?" },
+        { word: "where", syllables: ["where"], chinese: "在哪裡", sentence: "Where are you?" },
+        { word: "who", syllables: ["who"], chinese: "誰", sentence: "Who is he?" },
+        { word: "how", syllables: ["how"], chinese: "如何", sentence: "How are you?" },
+        { word: "these", syllables: ["these"], chinese: "這些", sentence: "These are cats." },
+        { word: "those", syllables: ["those"], chinese: "那些", sentence: "Those are birds." },
+        { word: "here", syllables: ["here"], chinese: "這裡", sentence: "Come here." },
+        { word: "outside", syllables: ["out", "side"], chinese: "外面", sentence: "Let's play outside." },
+        { word: "under", syllables: ["un", "der"], chinese: "在...下面", sentence: "The ball is under the desk." },
+
+        // Level 3: 數字 0-50
+        { word: "zero", syllables: ["ze", "ro"], chinese: "零", sentence: "I have zero apples." },
+        { word: "eleven", syllables: ["e", "lev", "en"], chinese: "十一", sentence: "I am eleven years old." },
+        { word: "twelve", syllables: ["twelve"], chinese: "十二", sentence: "It is twelve o'clock." },
+        { word: "thirteen", syllables: ["thir", "teen"], chinese: "十三", sentence: "He has thirteen books." },
+        { word: "fourteen", syllables: ["four", "teen"], chinese: "十四", sentence: "There are fourteen days." },
+        { word: "fifteen", syllables: ["fif", "teen"], chinese: "十五", sentence: "She is fifteen." },
+        { word: "twenty", syllables: ["twen", "ty"], chinese: "二十", sentence: "I have twenty dollars." },
+        { word: "thirty", syllables: ["thir", "ty"], chinese: "三十", sentence: "Thirty birds are flying." },
+        { word: "forty", syllables: ["for", "ty"], chinese: "四十", sentence: "My dad is forty." },
+        { word: "fifty", syllables: ["fif", "ty"], chinese: "五十", sentence: "Fifty people are here." },
+
+        // Level 4: 數量、金錢與量詞
+        { word: "sixty", syllables: ["six", "ty"], chinese: "六十", sentence: "There are sixty minutes." },
+        { word: "hundred", syllables: ["hun", "dred"], chinese: "百", sentence: "One hundred points!" },
+        { word: "dollar", syllables: ["dol", "lar"], chinese: "元", sentence: "It is one dollar." },
+        { word: "some", syllables: ["some"], chinese: "一些", sentence: "I need some water." },
+        { word: "very", syllables: ["ver", "y"], chinese: "非常", sentence: "You are very smart." },
+        { word: "and", syllables: ["and"], chinese: "和", sentence: "You and I." },
+        { word: "may", syllables: ["may"], chinese: "可以", sentence: "May I come in?" },
+        { word: "way", syllables: ["way"], chinese: "方法;路", sentence: "This is the way." },
+        { word: "telephone", syllables: ["tel", "e", "phone"], chinese: "電話", sentence: "Answer the telephone." },
+        { word: "taxi", syllables: ["tax", "i"], chinese: "計程車", sentence: "Let's take a taxi." },
+
+        // Level 5: 顏色與外表
+        { word: "color", syllables: ["col", "or"], chinese: "顏色", sentence: "What color is it?" },
+        { word: "black", syllables: ["black"], chinese: "黑色", sentence: "The cat is black." },
+        { word: "brown", syllables: ["brown"], chinese: "棕色", sentence: "The bear is brown." },
+        { word: "orange", syllables: ["or", "ange"], chinese: "橘色", sentence: "I like orange." },
+        { word: "purple", syllables: ["pur", "ple"], chinese: "紫色", sentence: "The grape is purple." },
+        { word: "white", syllables: ["white"], chinese: "白色", sentence: "The cloud is white." },
+        { word: "yellow", syllables: ["yel", "low"], chinese: "黃色", sentence: "The sun is yellow." },
+        { word: "cute", syllables: ["cute"], chinese: "可愛的", sentence: "The baby is cute." },
+        { word: "fat", syllables: ["fat"], chinese: "胖的", sentence: "The pig is fat." },
+        { word: "thin", syllables: ["thin"], chinese: "瘦的", sentence: "He is very thin." },
+
+        // Level 6: 家人與職業
+        { word: "father", syllables: ["fa", "ther"], chinese: "父親", sentence: "My father is tall." },
+        { word: "mother", syllables: ["moth", "er"], chinese: "母親", sentence: "My mother is kind." },
+        { word: "brother", syllables: ["broth", "er"], chinese: "兄弟", sentence: "He is my brother." },
+        { word: "sister", syllables: ["sis", "ter"], chinese: "姊妹", sentence: "She is my sister." },
+        { word: "grandfather", syllables: ["grand", "fa", "ther"], chinese: "祖父", sentence: "My grandfather is old." },
+        { word: "grandmother", syllables: ["grand", "moth", "er"], chinese: "祖母", sentence: "My grandmother is nice." },
+        { word: "friend", syllables: ["friend"], chinese: "朋友", sentence: "You are my friend." },
+        { word: "student", syllables: ["stu", "dent"], chinese: "學生", sentence: "I am a student." },
+        { word: "teacher", syllables: ["teach", "er"], chinese: "老師", sentence: "She is a teacher." },
+        { word: "nurse", syllables: ["nurse"], chinese: "護士", sentence: "The nurse helps people." },
+
+        // Level 7: 身體與健康
+        { word: "head", syllables: ["head"], chinese: "頭", sentence: "Touch your head." },
+        { word: "hair", syllables: ["hair"], chinese: "頭髮", sentence: "Her hair is long." },
+        { word: "eye", syllables: ["eye"], chinese: "眼睛", sentence: "Open your eyes." },
+        { word: "ear", syllables: ["ear"], chinese: "耳朵", sentence: "I have two ears." },
+        { word: "mouth", syllables: ["mouth"], chinese: "嘴巴", sentence: "Close your mouth." },
+        { word: "arm", syllables: ["arm"], chinese: "手臂", sentence: "Raise your arm." },
+        { word: "hand", syllables: ["hand"], chinese: "手", sentence: "Wash your hands." },
+        { word: "foot", syllables: ["foot"], chinese: "腳(單數)", sentence: "My foot hurts." },
+        { word: "feet", syllables: ["feet"], chinese: "腳(複數)", sentence: "I have two feet." },
+        { word: "sick", syllables: ["sick"], chinese: "生病的", sentence: "I am feeling sick." },
+
+        // Level 8: 動物與氣溫
+        { word: "animal", syllables: ["an", "i", "mal"], chinese: "動物", sentence: "The zoo has many animals." },
+        { word: "bear", syllables: ["bear"], chinese: "熊", sentence: "The bear is big." },
+        { word: "chicken", syllables: ["chick", "en"], chinese: "雞", sentence: "The chicken is running." },
+        { word: "elephant", syllables: ["el", "e", "phant"], chinese: "大象", sentence: "The elephant has a long nose." },
+        { word: "snake", syllables: ["snake"], chinese: "蛇", sentence: "The snake is long." },
+        { word: "flower", syllables: ["flow", "er"], chinese: "花", sentence: "The flower is red." },
+        { word: "tree", syllables: ["tree"], chinese: "樹", sentence: "The bird is in the tree." },
+        { word: "warm", syllables: ["warm"], chinese: "溫暖的", sentence: "The water is warm." },
+        { word: "cold", syllables: ["cold"], chinese: "冷的", sentence: "It is very cold." },
+        { word: "hot", syllables: ["hot"], chinese: "熱的", sentence: "The tea is hot." },
+
+        // Level 9: 季節與天氣
+        { word: "weather", syllables: ["weath", "er"], chinese: "天氣", sentence: "How is the weather?" },
+        { word: "spring", syllables: ["spring"], chinese: "春天", sentence: "Spring is warm." },
+        { word: "summer", syllables: ["sum", "mer"], chinese: "夏天", sentence: "Summer is hot." },
+        { word: "fall", syllables: ["fall"], chinese: "秋天", sentence: "Fall is cool." },
+        { word: "winter", syllables: ["win", "ter"], chinese: "冬天", sentence: "Winter is cold." },
+        { word: "sunny", syllables: ["sun", "ny"], chinese: "晴朗的", sentence: "Today is sunny." },
+        { word: "cloudy", syllables: ["cloud", "y"], chinese: "多雲的", sentence: "The sky is cloudy." },
+        { word: "rainy", syllables: ["rain", "y"], chinese: "下雨的", sentence: "It is a rainy day." },
+        { word: "snowy", syllables: ["snow", "y"], chinese: "下雪的", sentence: "We play in snowy weather." },
+        { word: "windy", syllables: ["wind", "y"], chinese: "多風的", sentence: "It is very windy." },
+
+        // Level 10: 星期與時間
+        { word: "day", syllables: ["day"], chinese: "天", sentence: "Have a good day." },
+        { word: "today", syllables: ["to", "day"], chinese: "今天", sentence: "Today is Monday." },
+        { word: "Monday", syllables: ["Mon", "day"], chinese: "星期一", sentence: "We have class on Monday." },
+        { word: "Tuesday", syllables: ["Tues", "day"], chinese: "星期二", sentence: "Tuesday is fine." },
+        { word: "Wednesday", syllables: ["Wednes", "day"], chinese: "星期三", sentence: "I play sports on Wednesday." },
+        { word: "Thursday", syllables: ["Thurs", "day"], chinese: "星期四", sentence: "Thursday is a busy day." },
+        { word: "Friday", syllables: ["Fri", "day"], chinese: "星期五", sentence: "TGIF! It is Friday." },
+        { word: "Saturday", syllables: ["Sat", "ur", "day"], chinese: "星期六", sentence: "I sleep a lot on Saturday." },
+        { word: "Sunday", syllables: ["Sun", "day"], chinese: "星期日", sentence: "Sunday is for fun." },
+        { word: "birthday", syllables: ["birth", "day"], chinese: "生日", sentence: "Happy birthday!" },
+
+        // Level 11: 月份 (上)
+        { word: "January", syllables: ["Jan", "u", "ar", "y"], chinese: "一月", sentence: "January is the first month." },
+        { word: "February", syllables: ["Feb", "ru", "ar", "y"], chinese: "二月", sentence: "February is short." },
+        { word: "March", syllables: ["March"], chinese: "三月", sentence: "March brings spring." },
+        { word: "April", syllables: ["A", "pril"], chinese: "四月", sentence: "April has rain." },
+        { word: "May", syllables: ["May"], chinese: "五月", sentence: "Mother's Day is in May." },
+        { word: "June", syllables: ["June"], chinese: "六月", sentence: "Summer starts in June." },
+        { word: "July", syllables: ["Ju", "ly"], chinese: "七月", sentence: "July is very hot." },
+        { word: "August", syllables: ["Au", "gust"], chinese: "八月", sentence: "August is summer vacation." },
+        { word: "September", syllables: ["Sep", "tem", "ber"], chinese: "九月", sentence: "School starts in September." },
+        { word: "October", syllables: ["Oc", "to", "ber"], chinese: "十月", sentence: "Halloween is in October." },
+
+        // Level 12: 月份與日常時間
+        { word: "November", syllables: ["No", "vem", "ber"], chinese: "十一月", sentence: "November is cool." },
+        { word: "December", syllables: ["De", "cem", "ber"], chinese: "十二月", sentence: "Christmas is in December." },
+        { word: "morning", syllables: ["morn", "ing"], chinese: "早上", sentence: "Good morning!" },
+        { word: "afternoon", syllables: ["af", "ter", "noon"], chinese: "下午", sentence: "Good afternoon." },
+        { word: "evening", syllables: ["eve", "ning"], chinese: "傍晚", sentence: "Good evening." },
+        { word: "night", syllables: ["night"], chinese: "晚上", sentence: "Good night." },
+        { word: "breakfast", syllables: ["break", "fast"], chinese: "早餐", sentence: "I eat bread for breakfast." },
+        { word: "lunch", syllables: ["lunch"], chinese: "午餐", sentence: "Let's have lunch." },
+        { word: "dinner", syllables: ["din", "ner"], chinese: "晚餐", sentence: "Dinner is ready." },
+        { word: "get up", syllables: ["get", "up"], chinese: "起床", sentence: "I get up early." },
+
+        // Level 13: 學校與科目
+        { word: "school", syllables: ["school"], chinese: "學校", sentence: "I go to school." },
+        { word: "class", syllables: ["class"], chinese: "班級;階級", sentence: "Welcome to class." },
+        { word: "classroom", syllables: ["class", "room"], chinese: "教室", sentence: "We study in the classroom." },
+        { word: "English", syllables: ["Eng", "lish"], chinese: "英語", sentence: "I like English." },
+        { word: "Chinese", syllables: ["Chi", "nese"], chinese: "中文", sentence: "We speak Chinese." },
+        { word: "math", syllables: ["math"], chinese: "數學", sentence: "Math is fun." },
+        { word: "art", syllables: ["art"], chinese: "美術", sentence: "We draw in art class." },
+        { word: "P.E.", syllables: ["P.E."], chinese: "體育", sentence: "We run in P.E." },
+        { word: "computer", syllables: ["com", "pu", "ter"], chinese: "電腦", sentence: "I use a computer." },
+        { word: "study", syllables: ["stud", "y"], chinese: "讀書", sentence: "Study hard." },
+
+        // Level 14: 文具書籍與休閒
+        { word: "book bag", syllables: ["book", "bag"], chinese: "書包", sentence: "My book bag is heavy." },
+        { word: "notebook", syllables: ["note", "book"], chinese: "筆記本", sentence: "Write in your notebook." },
+        { word: "pencil case", syllables: ["pen", "cil", "case"], chinese: "鉛筆盒", sentence: "I put pens in the pencil case." },
+        { word: "comic book", syllables: ["com", "ic", "book"], chinese: "漫畫書", sentence: "I read a comic book." },
+        { word: "library", syllables: ["li", "brar", "y"], chinese: "圖書館", sentence: "Keep quiet in the library." },
+        { word: "bookstore", syllables: ["book", "store"], chinese: "書店", sentence: "Buy books at the bookstore." },
+        { word: "store", syllables: ["store"], chinese: "商店", sentence: "Let's go to the store." },
+        { word: "supermarket", syllables: ["su", "per", "mar", "ket"], chinese: "超級市場", sentence: "Mom goes to the supermarket." },
+        { word: "toy", syllables: ["toy"], chinese: "玩具", sentence: "This is a new toy." },
+        { word: "kite", syllables: ["kite"], chinese: "風箏", sentence: "Fly a kite." },
+
+        // Level 15: 衣物與配件
+        { word: "dress", syllables: ["dress"], chinese: "洋裝", sentence: "She wears a red dress." },
+        { word: "hat", syllables: ["hat"], chinese: "帽子", sentence: "Put on your hat." },
+        { word: "jacket", syllables: ["jack", "et"], chinese: "夾克", sentence: "Wear a jacket." },
+        { word: "shirt", syllables: ["shirt"], chinese: "襯衫", sentence: "His shirt is blue." },
+        { word: "shoe", syllables: ["shoe"], chinese: "鞋子", sentence: "My shoe is broken." },
+        { word: "shorts", syllables: ["shorts"], chinese: "短褲", sentence: "He wears shorts in summer." },
+        { word: "T-shirt", syllables: ["T", "shirt"], chinese: "T恤", sentence: "I love this T-shirt." },
+        { word: "wash", syllables: ["wash"], chinese: "洗", sentence: "Wash your clothes." },
+        { word: "watch", syllables: ["watch"], chinese: "手錶;觀看", sentence: "Look at my watch." },
+        { word: "clean", syllables: ["clean"], chinese: "打掃;乾淨的", sentence: "Clean the room." },
+
+        // Level 16: 食物與感受
+        { word: "bread", syllables: ["bread"], chinese: "麵包", sentence: "I like bread." },
+        { word: "hamburger", syllables: ["ham", "bur", "ger"], chinese: "漢堡", sentence: "Eat a hamburger." },
+        { word: "ice cream", syllables: ["ice", "cream"], chinese: "冰淇淋", sentence: "Ice cream is sweet." },
+        { word: "rice", syllables: ["rice"], chinese: "稻米;飯", sentence: "We eat rice every day." },
+        { word: "sandwich", syllables: ["sand", "wich"], chinese: "三明治", sentence: "Make a sandwich." },
+        { word: "soup", syllables: ["soup"], chinese: "湯", sentence: "The soup is hot." },
+        { word: "hungry", syllables: ["hun", "gry"], chinese: "飢餓的", sentence: "I am hungry." },
+        { word: "thirsty", syllables: ["thirs", "ty"], chinese: "口渴的", sentence: "Drink water when thirsty." },
+        { word: "tired", syllables: ["tired"], chinese: "疲倦的", sentence: "I am very tired." },
+        { word: "fine", syllables: ["fine"], chinese: "好的", sentence: "I am fine, thank you." },
+
+        // Level 17: 房屋與房間
+        { word: "bathroom", syllables: ["bath", "room"], chinese: "浴室", sentence: "Sing in the bathroom." },
+        { word: "bedroom", syllables: ["bed", "room"], chinese: "臥房", sentence: "Sleep in the bedroom." },
+        { word: "dining room", syllables: ["din", "ing", "room"], chinese: "飯廳", sentence: "Eat in the dining room." },
+        { word: "kitchen", syllables: ["kitch", "en"], chinese: "廚房", sentence: "Cook in the kitchen." },
+        { word: "living room", syllables: ["liv", "ing", "room"], chinese: "客廳", sentence: "Watch TV in the living room." },
+        { word: "window", syllables: ["win", "dow"], chinese: "窗戶", sentence: "Open the window." },
+        { word: "open", syllables: ["o", "pen"], chinese: "打開", sentence: "Open the door." },
+        { word: "close", syllables: ["close"], chinese: "關閉", sentence: "Close your book." },
+        { word: "make", syllables: ["make"], chinese: "製造", sentence: "Make a cake." },
+        { word: "take", syllables: ["take"], chinese: "拿", sentence: "Take an apple." },
+
+        // Level 18: 運動與電視
+        { word: "ball", syllables: ["ball"], chinese: "球", sentence: "Throw the ball." },
+        { word: "baseball", syllables: ["base", "ball"], chinese: "棒球", sentence: "Let's play baseball." },
+        { word: "basketball", syllables: ["bas", "ket", "ball"], chinese: "籃球", sentence: "He plays basketball." },
+        { word: "dodgeball", syllables: ["dodge", "ball"], chinese: "躲避球", sentence: "Dodgeball is exciting." },
+        { word: "play", syllables: ["play"], chinese: "玩", sentence: "Play with me." },
+        { word: "jog", syllables: ["jog"], chinese: "慢跑", sentence: "I jog in the park." },
+        { word: "walk", syllables: ["walk"], chinese: "走路", sentence: "Walk slowly." },
+        { word: "TV", syllables: ["TV"], chinese: "電視", sentence: "Watch TV." },
+        { word: "singer", syllables: ["sing", "er"], chinese: "歌手", sentence: "She is a good singer." },
+        { word: "talk", syllables: ["talk"], chinese: "講話", sentence: "Do not talk." },
+
+        // Level 19: 常見動詞
+        { word: "come", syllables: ["come"], chinese: "來", sentence: "Come here." },
+        { word: "cut", syllables: ["cut"], chinese: "剪", sentence: "Cut the paper." },
+        { word: "fly", syllables: ["fly"], chinese: "飛", sentence: "Birds fly." },
+        { word: "help", syllables: ["help"], chinese: "幫忙", sentence: "Please help me." },
+        { word: "listen", syllables: ["lis", "ten"], chinese: "聽", sentence: "Listen to music." },
+        { word: "look", syllables: ["look"], chinese: "看", sentence: "Look at that." },
+        { word: "want", syllables: ["want"], chinese: "想要", sentence: "I want a toy." },
+        { word: "have", syllables: ["have"], chinese: "有(I/you/we)", sentence: "I have a pen." },
+        { word: "has", syllables: ["has"], chinese: "有(he/she/it)", sentence: "She has an apple." },
+        { word: "thank", syllables: ["thank"], chinese: "感謝", sentence: "Thank you." },
+
+        // Level 20: 常用形容詞與其他
+        { word: "bad", syllables: ["bad"], chinese: "壞的", sentence: "That is a bad dog." },
+        { word: "great", syllables: ["great"], chinese: "很棒的", sentence: "You are great!" },
+        { word: "long", syllables: ["long"], chinese: "長的", sentence: "The snake is long." },
+        { word: "new", syllables: ["new"], chinese: "新的", sentence: "I have a new bag." },
+        { word: "old", syllables: ["old"], chinese: "年老的", sentence: "My shoes are old." },
+        { word: "nice", syllables: ["nice"], chinese: "好的", sentence: "Have a nice day." },
+        { word: "pretty", syllables: ["pret", "ty"], chinese: "漂亮的", sentence: "She is pretty." },
+        { word: "cool", syllables: ["cool"], chinese: "涼快的;酷", sentence: "It is cool today." },
+        { word: "sorry", syllables: ["sor", "ry"], chinese: "抱歉的", sentence: "I am sorry." },
+        { word: "goodbye", syllables: ["good", "bye"], chinese: "再見", sentence: "Goodbye, friends." }
+    ];
+
+    // 分類名稱設定
+    const levelNames = [
+        "Lv 1: 代名詞與Be動詞", "Lv 2: 疑問詞與指示詞", "Lv 3: 數字 0-50", "Lv 4: 數量、金錢與量詞",
+        "Lv 5: 顏色與外表", "Lv 6: 家人與職業", "Lv 7: 身體與健康", "Lv 8: 動物與氣溫",
+        "Lv 9: 季節與天氣", "Lv 10: 星期與時間", "Lv 11: 月份 (上)", "Lv 12: 月份與日常時間",
+        "Lv 13: 學校與科目", "Lv 14: 文具書籍與休閒", "Lv 15: 衣物與配件", "Lv 16: 食物與感受",
+        "Lv 17: 房屋與房間", "Lv 18: 運動與電視", "Lv 19: 常見動詞 (一)", "Lv 20: 常用形容詞與其他"
+    ];
+
+    // ================= 狀態管理 =================
+    let currentMode = 'A'; // A, B, C
+    let currentWordIndex = 0;
+    let filteredList = [];
+    let isShowingSyllables = false;
+    let synth = window.speechSynthesis;
+    let voices = [];
+    
+    // 模式 B 專用狀態
+    let blockLetters = [];
+    let selectedBlocks = [];
+
+    // ================= DOM 元素 =================
+    const levelSelect = document.getElementById('levelSelect');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const playBtn = document.getElementById('playBtn');
+    
+    const chineseText = document.getElementById('chineseText');
+    const sentenceText = document.getElementById('sentenceText');
+    const progressText = document.getElementById('progressText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // 模式 A 元素
+    const wordDisplay = document.getElementById('wordDisplay');
+    const toggleSyllableBtn = document.getElementById('toggleSyllableBtn');
+
+    // 模式 B 元素
+    const blockDropzone = document.getElementById('blockDropzone');
+    const blockPool = document.getElementById('blockPool');
+
+    // 模式 C 元素
+    const dictationInput = document.getElementById('dictationInput');
+    const checkDictationBtn = document.getElementById('checkDictationBtn');
+
+    // ================= 初始化 =================
+    function init() {
+        initLevels();
+        initVoices();
+        setupEventListeners();
+        loadWord();
+    }
+
+    // 1. 初始化分組下拉選單
+    function initLevels() {
+        const groupSize = 10;
+        const totalLevels = Math.ceil(fullWordList.length / groupSize);
+        
+        levelSelect.innerHTML = '<option value="all">🏆 全部單字 (大挑戰)</option>';
+        for (let i = 0; i < totalLevels; i++) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            const title = levelNames[i] || `Level ${i + 1}`;
+            opt.textContent = `${title} (${i * groupSize + 1}~${Math.min((i + 1) * groupSize, fullWordList.length)})`;
+            levelSelect.appendChild(opt);
+        }
+        
+        // 預設選取 Level 1
+        levelSelect.value = "0";
+        updateFilteredList();
+    }
+
+    // 2. 初始化語音系統
+    function initVoices() {
+        const populateVoices = () => {
+            voices = synth.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            let defaultSelected = false;
+
+            voices.forEach((voice, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${voice.name} (${voice.lang})`;
+                
+                // 優先選擇 William Online, Google US 或包含 English 的語音
+                if (!defaultSelected && (
+                    (voice.name.includes('William') && voice.name.includes('Online')) ||
+                    voice.name.includes('Google US') || 
+                    voice.lang === 'en-US' || 
+                    voice.name.includes('English')
+                )) {
+                    opt.selected = true;
+                    defaultSelected = true;
+                }
+                
+                voiceSelect.appendChild(opt);
+            });
+        };
+
+        populateVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = populateVoices;
+        }
+    }
+
+    // ================= 核心邏輯 =================
+
+    // 更新目前單字列表
+    function updateFilteredList() {
+        const val = levelSelect.value;
+        if (val === 'all') {
+            filteredList = [...fullWordList];
+        } else {
+            const levelIdx = parseInt(val);
+            filteredList = fullWordList.slice(levelIdx * 10, (levelIdx + 1) * 10);
+        }
+        currentWordIndex = 0;
+        loadWord();
+    }
+
+    // 載入當前單字資料到介面
+    function loadWord() {
+        const currentData = filteredList[currentWordIndex];
+        
+        // 更新進度
+        progressText.textContent = `${currentWordIndex + 1} / ${filteredList.length}`;
+        prevBtn.disabled = currentWordIndex === 0;
+        nextBtn.disabled = currentWordIndex === filteredList.length - 1;
+
+        // 更新共用資訊區
+        chineseText.textContent = currentData.chinese;
+        
+        // 處理例句：如果在模式 B 或 C，將單字挖空
+        let displaySentence = currentData.sentence;
+        if (currentMode === 'B' || currentMode === 'C') {
+            const reg = new RegExp(currentData.word, 'gi');
+            displaySentence = displaySentence.replace(reg, '_____');
+        }
+        sentenceText.textContent = displaySentence;
+
+        // 依據模式初始化
+        isShowingSyllables = false;
+        wordDisplay.classList.remove('success-anim');
+        
+        if (currentMode === 'A') renderModeA();
+        if (currentMode === 'B') renderModeB();
+        if (currentMode === 'C') renderModeC();
+
+        // 切換單字時自動發音
+        speakWord();
+    }
+
+    // 發音功能
+    function speakWord() {
+        if (synth.speaking) synth.cancel();
+        const currentData = filteredList[currentWordIndex];
+        const utterance = new SpeechSynthesisUtterance(currentData.word);
+        
+        const selectedVoiceIdx = voiceSelect.value;
+        if (voices[selectedVoiceIdx]) {
+            utterance.voice = voices[selectedVoiceIdx];
+        }
+        
+        // 放慢一點語速讓孩子聽清楚
+        utterance.rate = 0.8; 
+        synth.speak(utterance);
+    }
+
+    // ================= 模式渲染與邏輯 =================
+
+    // 工具：替字母上色 (母音紅，子音藍) 並保留空白
+    function colorize(text) {
+        return text.split('').map(char => {
+            if (/[aeiou]/i.test(char)) {
+                return `<span class="vowel">${char}</span>`;
+            } else if (/[a-z]/i.test(char)) {
+                return `<span class="consonant">${char}</span>`;
+            } else if (char === ' ') {
+                return '&nbsp;';
+            }
+            return char;
+        }).join('');
+    }
+
+    // --- 模式 A ---
+    function renderModeA() {
+        const currentData = filteredList[currentWordIndex];
+        toggleSyllableBtn.textContent = isShowingSyllables ? "隱藏音節拆解" : "顯示音節拆解";
+        
+        if (isShowingSyllables) {
+            // 音節用圓點隔開並上色
+            const syllablesHtml = currentData.syllables.map(s => colorize(s)).join('<span style="color:#ccc; margin:0 5px;">•</span>');
+            wordDisplay.innerHTML = syllablesHtml;
+        } else {
+            // 完整單字上色
+            wordDisplay.innerHTML = colorize(currentData.word);
+        }
+    }
+
+    // --- 模式 B ---
+    function renderModeB() {
+        const currentData = filteredList[currentWordIndex];
+        const wordArr = currentData.word.split('');
+        
+        blockLetters = [];
+        selectedBlocks = new Array(wordArr.length).fill(null);
+
+        // 過濾字母出來玩積木，空白或標點符號則直接鎖在底板上
+        wordArr.forEach((char, id) => {
+            if (/[a-zA-Z]/.test(char)) {
+                blockLetters.push({ id, char, used: false });
+            } else {
+                // 特殊符號直接填好
+                selectedBlocks[id] = { id: `sym_${id}`, char: char, used: true, isSymbol: true };
+            }
+        });
+
+        // 只有字母會被打亂
+        blockLetters.sort(() => Math.random() - 0.5);
+        updateBlocksUI();
+    }
+
+    function selectBlock(letterObj) {
+        const emptyIndex = selectedBlocks.findIndex(b => b === null);
+        if (emptyIndex !== -1) {
+            selectedBlocks[emptyIndex] = letterObj;
+            letterObj.used = true;
+            updateBlocksUI();
+        }
+    }
+
+    function returnBlock(selectedIndex) {
+        const letterObj = selectedBlocks[selectedIndex];
+        // 不能移除標點符號與空白
+        if (letterObj && !letterObj.isSymbol) {
+            letterObj.used = false;
+            selectedBlocks[selectedIndex] = null;
+            updateBlocksUI();
+        }
+    }
+
+    function updateBlocksUI() {
+        const currentData = filteredList[currentWordIndex];
+        const targetLen = currentData.word.length;
+
+        blockDropzone.innerHTML = '';
+        blockPool.innerHTML = '';
+
+        // Dropzone
+        for (let i = 0; i < targetLen; i++) {
+            const div = document.createElement('div');
+            const blockData = selectedBlocks[i];
+
+            if (blockData !== null) {
+                if (blockData.isSymbol) {
+                    // 標點符號/空白的顯示槽
+                    div.className = 'block symbol-slot';
+                    div.textContent = blockData.char;
+                } else {
+                    // 正常的字母塊
+                    div.className = 'block';
+                    div.textContent = blockData.char;
+                    div.onclick = () => returnBlock(i);
+                }
+            } else {
+                div.className = 'block empty-slot';
+            }
+            blockDropzone.appendChild(div);
+        }
+
+        // Pool
+        blockLetters.forEach(item => {
+            if (!item.used) {
+                const div = document.createElement('div');
+                div.className = 'block';
+                div.textContent = item.char;
+                div.onclick = () => selectBlock(item);
+                blockPool.appendChild(div);
+            }
+        });
+
+        checkModeBSuccess();
+    }
+
+    function checkModeBSuccess() {
+        const currentData = filteredList[currentWordIndex];
+        const currentStr = selectedBlocks.map(b => b ? b.char : '').join('');
+        
+        if (currentStr.toLowerCase() === currentData.word.toLowerCase()) {
+            speakWord();
+            blockDropzone.classList.add('success-anim');
+            setTimeout(() => blockDropzone.classList.remove('success-anim'), 1000);
+            
+            // 顯示完整例句
+            sentenceText.textContent = currentData.sentence;
+        }
+    }
+
+    // --- 模式 C ---
+    function renderModeC() {
+        dictationInput.value = '';
+        dictationInput.focus();
+        dictationInput.classList.remove('success-anim');
+    }
+
+    function checkDictation() {
+        const currentData = filteredList[currentWordIndex];
+        
+        // 過濾非字母字元，讓孩子就算沒打空格或點點 (如 ice cream, P.E.) 也能過關
+        const sanitize = str => str.replace(/[^a-zA-Z]/g, '').toLowerCase();
+
+        const userInput = sanitize(dictationInput.value);
+        const targetWord = sanitize(currentData.word);
+        
+        if (userInput === targetWord && userInput.length > 0) {
+            speakWord();
+            dictationInput.classList.add('success-anim');
+            sentenceText.textContent = currentData.sentence;
+        } else {
+            // 答錯給予視覺回饋 (抖動)
+            dictationInput.style.transform = 'translateX(-10px)';
+            setTimeout(() => dictationInput.style.transform = 'translateX(10px)', 100);
+            setTimeout(() => dictationInput.style.transform = 'translateX(-10px)', 200);
+            setTimeout(() => dictationInput.style.transform = 'translateX(0)', 300);
+        }
+    }
+
+    // ================= 事件綁定 =================
+    function setupEventListeners() {
+        // 下拉選單
+        levelSelect.addEventListener('change', updateFilteredList);
+        
+        // 播放按鈕
+        playBtn.addEventListener('click', speakWord);
+
+        // 上一個/下一個
+        prevBtn.addEventListener('click', () => {
+            if (currentWordIndex > 0) {
+                currentWordIndex--;
+                loadWord();
+            }
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            if (currentWordIndex < filteredList.length - 1) {
+                currentWordIndex++;
+                loadWord();
+            }
+        });
+
+        // 頁籤切換
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                currentMode = e.target.getAttribute('data-mode');
+                
+                document.querySelectorAll('.mode-container').forEach(c => c.classList.remove('active'));
+                document.getElementById('mode' + currentMode).classList.add('active');
+                
+                loadWord();
+            });
+        });
+
+        // 模式 A: 顯示音節
+        toggleSyllableBtn.addEventListener('click', () => {
+            isShowingSyllables = !isShowingSyllables;
+            renderModeA();
+        });
+
+        // 模式 C: 檢查聽寫
+        checkDictationBtn.addEventListener('click', checkDictation);
+        dictationInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkDictation();
+        });
+    }
+
+    // 啟動程式
+    window.onload = init;
+
+    // 註冊 Service Worker (啟動 PWA 離線安裝功能)
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker 註冊成功！'))
+                .catch(err => console.log('Service Worker 註冊失敗:', err));
+        });
+    }
+
+</script>
+</body>
+</html>
