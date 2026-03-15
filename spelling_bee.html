@@ -2,13 +2,13 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>快樂英文拼字機</title>
     
     <!-- 加入 PWA 設定 -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#FFF9C4">
-    <link rel="apple-touch-icon" href="icon.png"> <!-- 蘋果裝置桌面圖示 -->
+    <link rel="apple-touch-icon" href="icon.png">
 
     <style>
         /* ================= 基礎設定與變數 ================= */
@@ -73,12 +73,23 @@
             background: #e1f5fe;
             padding: 15px;
             border-radius: 12px;
+            width: 100%; /* 防止外層容器破版 */
         }
 
         .control-group {
             display: flex;
             align-items: center;
             gap: 10px;
+            width: 100%;
+            max-width: 450px;
+            justify-content: center;
+        }
+
+        .control-group label {
+            white-space: nowrap; /* 關鍵修復：防止標籤被擠壓換行變成直排 */
+            font-weight: bold;
+            color: #555;
+            font-size: 1.1rem;
         }
 
         select {
@@ -89,7 +100,8 @@
             background: var(--white);
             cursor: pointer;
             outline: none;
-            max-width: 300px;
+            width: 100%; /* 讓選單自適應寬度 */
+            text-overflow: ellipsis;
         }
 
         /* ================= 頁籤 (Tabs) ================= */
@@ -251,7 +263,6 @@
             color: transparent;
             cursor: default;
         }
-        /* 處理空格或標點符號的特殊佔位符 */
         .block.symbol-slot {
             background: transparent;
             border: none;
@@ -333,15 +344,53 @@
             border-color: var(--success-color) !important;
         }
 
-        /* 響應式設計 */
+        /* ================= 關鍵修復：手機版響應式設計 ================= */
         @media (max-width: 600px) {
-            h1 { font-size: 1.8rem; }
-            .word-display { font-size: 3.5rem; }
-            .block { width: 45px; height: 45px; font-size: 1.8rem; }
+            body { padding: 10px; }
+            .container { padding: 15px 15px; border-width: 3px; }
+            h1 { font-size: 1.8rem; margin-bottom: 10px; }
+            
+            /* 讓藍色控制區域在手機上更緊湊 */
+            .controls { 
+                padding: 12px; 
+                gap: 12px; 
+                flex-direction: column; /* 讓兩個下拉選單垂直排列 */
+            }
+            
+            /* 修改控制列為上下排列，解決破版 */
+            .control-group { 
+                flex-direction: column; /* 標籤與選單改為上下排列 */
+                align-items: stretch; /* 讓選單撐滿寬度 */
+                gap: 5px; 
+                max-width: 100%; 
+            }
+            
+            .control-group label {
+                text-align: left;
+                font-size: 1rem;
+            }
+
+            select { 
+                font-size: 1rem; 
+                padding: 8px; 
+                max-width: 100%;
+            }
+
+            /* 優化模式按鈕排版，讓它們在手機上等寬排列 */
+            .tabs { gap: 5px; }
+            .tab-btn { 
+                font-size: 1rem; 
+                padding: 10px 5px; 
+                flex: 1; /* 按鈕平均分配寬度 */
+                text-align: center;
+            }
+            
+            /* 字體與按鈕縮小適應螢幕 */
+            .word-display { font-size: 3.5rem; margin: 15px 0; }
+            .block { width: 42px; height: 42px; font-size: 1.6rem; }
             .dictation-input { font-size: 2rem; width: 100%; }
-            .controls { flex-direction: column; align-items: stretch; }
-            select { max-width: 100%; }
-            .tab-btn { font-size: 1rem; padding: 10px; }
+            .play-sound-btn { font-size: 1.2rem; padding: 10px 20px; }
+            .nav-btn { font-size: 1.2rem; padding: 10px 15px; }
         }
     </style>
 </head>
@@ -1040,3 +1089,4 @@
 </script>
 </body>
 </html>
+
