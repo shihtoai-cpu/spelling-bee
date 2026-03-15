@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spelling-bee-cache-v1';
+const CACHE_NAME = 'spelling-bee-cache-v3';
 const urlsToCache = [
   './spelling_bee.html',
   './manifest.json',
